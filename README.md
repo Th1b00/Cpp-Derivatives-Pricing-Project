@@ -97,6 +97,8 @@ flowchart TD
 | **Yanis Messas** | ESILV | Financial Engineering |
 | **Nassim Slaouti** | ESILV | Financial Engineering |
 | **Khelil Mehiri** | ESILV | Financial Engineering |
+| **Maël Tremblay** | ESILV | Financial Engineering |
+
 
 ---
 
