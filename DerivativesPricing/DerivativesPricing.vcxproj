@@ -53,6 +53,7 @@
     <ClCompile Include="EuropeanDigitalOption.cpp" />
     <ClCompile Include="EuropeanDigitalPutOption.cpp" />
     <ClCompile Include="EuropeanVanillaOption.cpp" />
+    <ClCompile Include="main.cpp" />
     <ClCompile Include="MT.cpp" />
     <ClCompile Include="Option.cpp" />
     <ClCompile Include="PutOption.cpp" />
