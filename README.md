@@ -86,6 +86,7 @@ flowchart TD
 - Cox-Ross-Rubinstein Binomial Model
 - Monte Carlo Simulation
 - Risk-Neutral Valuation
+- Random Number Generation
 
 ---
 
