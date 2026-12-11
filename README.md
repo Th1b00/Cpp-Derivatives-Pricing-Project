@@ -323,30 +323,16 @@ Parameters used in `main.cpp`: $S_0 = 95$, $K = 100$, $T = 0.5$, $r = 2\%$, $\si
 
 ## 👥 Team Members
 
-| Name | Institution | Major | Contribution |
-|---|---|---|---|
-| **Thibault Michel** | ESILV | Financial Engineering | … |
-| **Yanis Messas** | ESILV | Financial Engineering | … |
-| **Nassim Slaouti** | ESILV | Financial Engineering | … |
-| **Khelil Mehiri** | ESILV | Financial Engineering | … |
-| **Maël Tremblay** | ESILV | Financial Engineering | … |
+| Name | Institution | Major |
+|---|---|---|
+| **Thibault Michel** | ESILV | Financial Engineering 
+| **Yanis Messas** | ESILV | Financial Engineering 
+| **Nassim Slaouti** | ESILV | Financial Engineering 
+| **Khelil Mehiri** | ESILV | Financial Engineering 
+| **Maël Tremblay** | ESILV | Financial Engineering 
 
 ---
 
-## 📚 References
 
-- J. C. Hull, *Options, Futures, and Other Derivatives*, Pearson.
-- F. Black & M. Scholes (1973), *The Pricing of Options and Corporate Liabilities*, Journal of Political Economy.
-- J. C. Cox, S. A. Ross & M. Rubinstein (1979), *Option Pricing: A Simplified Approach*, Journal of Financial Economics.
-- M. Matsumoto & T. Nishimura (1998), *Mersenne Twister: A 623-dimensionally equidistributed uniform pseudo-random number generator*.
-- ESILV — *C++ for Finance* course materials.
-
----
-
-<div align="center">
-
-**ESILV — Financial Engineering · Academic Year 2026–2027**
-
-*Developed as part of the C++ for Finance course.*
 
 </div>
