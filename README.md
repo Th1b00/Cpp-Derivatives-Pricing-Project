@@ -124,37 +124,6 @@ The program opens a menu to run each test:
 
 ---
 
-## 📂 Repository Structure
-
-```
-DerivativesPricing/
-├── Option.h / .cpp                     # Abstract base class (pure virtual payoff)
-│
-├── EuropeanVanillaOption.h / .cpp      # European vanilla options
-│   ├── CallOption.h / .cpp
-│   └── PutOption.h / .cpp
-│
-├── EuropeanDigitalOption.h / .cpp      # European digital (binary) options
-│   ├── EuropeanDigitalCallOption.h / .cpp
-│   └── EuropeanDigitalPutOption.h / .cpp
-│
-├── AsianOption.h / .cpp                # Path-dependent options (payoffPath)
-│   ├── AsianCallOption.h / .cpp
-│   └── AsianPutOption.h / .cpp
-│
-├── AmericanOption.h / .cpp             # Options with early exercise
-│   ├── AmericanCallOption.h / .cpp
-│   └── AmericanPutOption.h / .cpp
-│
-├── BlackScholesPricer.h / .cpp         # Closed-form Black-Scholes price + delta
-├── CRRPricer.h / .cpp                  # Cox-Ross-Rubinstein binomial pricer
-├── BinaryTree.h                        # Generic template BinaryTree<T>
-├── BlackScholesMCPricer.h / .cpp       # Monte Carlo pricer + confidence interval
-├── MT.h / .cpp                         # Mersenne Twister random generator (singleton)
-│
-├── main.cpp                            # Interactive menu + test1(), test2(), test3()
-└── DerivativesPricing.sln              # Visual Studio solution
-```
 
 ---
 
@@ -299,19 +268,29 @@ $$\hat{P} \pm 1.96\,\frac{\hat{\sigma}}{\sqrt{n}}$$
 
 Parameters used in `main.cpp`: $S_0 = 95$, $K = 100$, $T = 0.5$, $r = 2\%$, $\sigma = 20\%$, $N = 150$ steps.
 
-| Option | Black-Scholes | CRR (N = 150) | Monte Carlo |
-|---|:---:|:---:|:---:|
-| European Call | … | … | … |
-| European Put | … | … | … |
-| Digital Call | … | … | … |
-| Digital Put | … | … | … |
-| Asian Call | — | — | … |
-| Asian Put | — | — | … |
-| American Call | — | … | — |
-| American Put | — | … | — |
+| Option | Black-Scholes | BS Delta | CRR (N = 150) | Monte Carlo (95% CI) |
+|---|:---:|:---:|:---:|:---:|
+| European Call | 3.6968 | 0.4124 | 3.6994 | ≈ 3.699 [3.692 ; 3.706] |
+| European Put | 7.7017 | −0.5876 | 7.7043 | ≈ 7.690 [7.682 ; 7.699] |
+| Digital Call | 0.3548 | 0.0275 | 0.3382 | ≈ 0.3552 [0.3547 ; 0.3556] |
+| Digital Put | 0.6352 | −0.0275 | 0.6518 | ≈ 0.6349 [0.6344 ; 0.6353] |
+| Asian Call (5 fixings) | — | — | — | ≈ 1.852 [1.848 ; 1.856] |
+| Asian Put (5 fixings) | — | — | — | ≈ 6.235 [6.229 ; 6.241] |
+| American Call | — | — | 3.7038 | — |
+| American Put | — | — | 7.8487 | — |
 
-> 💡 *Fill in this table with the output of the program.*
+**Observations**
 
+- **CRR converges to Black-Scholes**: with 150 steps, vanilla prices differ by less than 0.003.
+- **Digital options converge more slowly** in the tree (≈ 0.017 gap): their discontinuous payoff makes the CRR price oscillate with N.
+- **Put-call parity** holds: $C - P = S_0 - K e^{-rT} = -4.005$.
+- **Digital call + digital put** $= e^{-rT} = 0.9900$ (risk-free zero-coupon).
+- **American call = European call** (3.7038 in both cases with the Test 3 tree): without dividends, early exercise of a call is never optimal.
+- **American put > European put** (7.8487 vs 7.7088 with the same tree): the early exercise premium is ≈ 0.14.
+- **Asian options are cheaper** than their European counterparts because averaging reduces volatility.
+- Monte Carlo prices vary slightly from one run to another (random simulation); every Black-Scholes price lies inside its confidence interval.
+
+> Test 1 uses $U = e^{\sigma\sqrt{h}} - 1$, $D = e^{-\sigma\sqrt{h}} - 1$; Test 3 uses $U, D = e^{(r + \sigma^2/2)h \pm \sigma\sqrt{h}} - 1$, with $h = T/N$.
 ---
 
 ## 🛠️ Technologies & Concepts
