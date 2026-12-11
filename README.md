@@ -1,4 +1,3 @@
-
 <div align="center">
 
 # C++ Derivatives Pricing Project
@@ -15,6 +14,22 @@
 ![Academic Project](https://img.shields.io/badge/Academic_Project-ESILV-blue?style=flat-square)
 
 </div>
+
+---
+
+## 📑 Table of Contents
+
+- [About the Project](#-about-the-project)
+- [Project Modules](#-project-modules)
+- [Getting Started](#-getting-started)
+- [Repository Structure](#-repository-structure)
+- [Class Architecture](#-class-architecture)
+- [Usage Example](#-usage-example)
+- [Mathematical Background](#-mathematical-background)
+- [Results](#-results)
+- [Technologies & Concepts](#️-technologies--concepts)
+- [Team Members](#-team-members)
+- [References](#-references)
 
 ---
 
@@ -63,6 +78,242 @@ flowchart TD
 
 ---
 
+## ⚙️ Getting Started
+
+### Prerequisites
+
+- Microsoft Visual Studio 2022 (with the *Desktop development with C++* workload)
+- *or* any C++17 compiler (g++, clang++)
+
+### Build & Run with Visual Studio
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Th1b00/Cpp-Derivatives-Pricing-Project.git
+   ```
+2. Open `DerivativesPricing/DerivativesPricing.sln` in Visual Studio 2022.
+3. Build and run the project (`Ctrl + F5`).
+
+### Build & Run from the command line
+
+```bash
+cd DerivativesPricing
+g++ -std=c++17 -O2 *.cpp -o pricer
+./pricer
+```
+
+### Interactive menu
+
+The program opens a menu to run each test:
+
+```
+========================================
+      DERIVATIVES PRICING PROJECT
+========================================
+1 - Test 1: Black-Scholes, CRR and BinaryTree
+2 - Test 2: Monte Carlo
+3 - Test 3: American options
+0 - Exit
+```
+
+| Test | What it checks |
+|:---:|---|
+| **1** | Black-Scholes price & delta, CRR tree vs closed-form price (European vanilla and digital options), `BinaryTree<T>` display |
+| **2** | Monte Carlo pricing of European vanilla, digital and Asian options until the 95% confidence interval width is below `1e-2` |
+| **3** | CRR pricing of European and American options (early exercise) |
+
+---
+
+## 📂 Repository Structure
+
+```
+DerivativesPricing/
+├── Option.h / .cpp                     # Abstract base class (pure virtual payoff)
+│
+├── EuropeanVanillaOption.h / .cpp      # European vanilla options
+│   ├── CallOption.h / .cpp
+│   └── PutOption.h / .cpp
+│
+├── EuropeanDigitalOption.h / .cpp      # European digital (binary) options
+│   ├── EuropeanDigitalCallOption.h / .cpp
+│   └── EuropeanDigitalPutOption.h / .cpp
+│
+├── AsianOption.h / .cpp                # Path-dependent options (payoffPath)
+│   ├── AsianCallOption.h / .cpp
+│   └── AsianPutOption.h / .cpp
+│
+├── AmericanOption.h / .cpp             # Options with early exercise
+│   ├── AmericanCallOption.h / .cpp
+│   └── AmericanPutOption.h / .cpp
+│
+├── BlackScholesPricer.h / .cpp         # Closed-form Black-Scholes price + delta
+├── CRRPricer.h / .cpp                  # Cox-Ross-Rubinstein binomial pricer
+├── BinaryTree.h                        # Generic template BinaryTree<T>
+├── BlackScholesMCPricer.h / .cpp       # Monte Carlo pricer + confidence interval
+├── MT.h / .cpp                         # Mersenne Twister random generator (singleton)
+│
+├── main.cpp                            # Interactive menu + test1(), test2(), test3()
+└── DerivativesPricing.sln              # Visual Studio solution
+```
+
+---
+
+## 🧩 Class Architecture
+
+```mermaid
+classDiagram
+    Option <|-- EuropeanVanillaOption
+    Option <|-- EuropeanDigitalOption
+    Option <|-- AsianOption
+    Option <|-- AmericanOption
+    EuropeanVanillaOption <|-- CallOption
+    EuropeanVanillaOption <|-- PutOption
+    EuropeanDigitalOption <|-- EuropeanDigitalCallOption
+    EuropeanDigitalOption <|-- EuropeanDigitalPutOption
+    AsianOption <|-- AsianCallOption
+    AsianOption <|-- AsianPutOption
+    AmericanOption <|-- AmericanCallOption
+    AmericanOption <|-- AmericanPutOption
+
+    class Option{
+        <<abstract>>
+        -double _expiry
+        +getExpiry() double
+        +payoff(double price) double*
+        +payoffPath(vector~double~ path) double
+        +isAsianOption() bool
+        +isAmericanOption() bool
+    }
+
+    class BlackScholesPricer{
+        +operator()() double
+        +delta() double
+    }
+
+    class CRRPricer{
+        -BinaryTree~double~ _tree
+        -BinaryTree~bool~ _exercise
+        +compute() void
+        +get(int n, int i) double
+        +getExercise(int n, int i) bool
+        +operator()(bool closed_form) double
+    }
+
+    class BlackScholesMCPricer{
+        -int _nbPaths
+        +generate(int nb_paths) void
+        +operator()() double
+        +confidenceInterval() vector~double~
+    }
+
+    class MT{
+        <<singleton>>
+        +rand_unif() double
+        +rand_norm() double
+    }
+
+    BlackScholesPricer --> Option
+    CRRPricer --> Option
+    BlackScholesMCPricer --> Option
+    BlackScholesMCPricer ..> MT
+```
+
+**Key design choices**
+
+- `Option` is an **abstract class**: each option type only overrides `payoff()` (or `payoffPath()` for Asian options).
+- Pricers work on an `Option*` pointer, so the **same pricer prices any option type** through polymorphism.
+- `BinaryTree<T>` is a **template class**, reused for prices (`double`) and exercise decisions (`bool`).
+- `MT` wraps `std::mt19937` as a **singleton**, so all simulations share one random generator.
+- Invalid tree indices raise `std::out_of_range` exceptions.
+
+---
+
+## 💻 Usage Example
+
+```cpp
+double S0 = 95., K = 100., T = 0.5, r = 0.02, sigma = 0.2;
+
+// European call
+CallOption call(T, K);
+
+// I. Black-Scholes closed form
+BlackScholesPricer bs(&call, S0, r, sigma);
+std::cout << "BS price = " << bs() << ", delta = " << bs.delta() << std::endl;
+
+// II. CRR binomial tree (N = 150 steps)
+CRRPricer crr(&call, 150, S0, r, sigma);
+std::cout << "CRR price = " << crr() << std::endl;
+std::cout << "CRR closed formula = " << crr(true) << std::endl;
+
+// III. Monte Carlo
+BlackScholesMCPricer mc(&call, S0, r, sigma);
+mc.generate(100000);
+std::vector<double> ci = mc.confidenceInterval();
+std::cout << "MC price = " << mc() << " in [" << ci[0] << ", " << ci[1] << "]" << std::endl;
+
+// IV. American put (early exercise)
+AmericanPutOption amPut(T, K);
+CRRPricer crrAm(&amPut, 150, S0, r, sigma);
+std::cout << "American put = " << crrAm() << std::endl;
+```
+
+---
+
+## 📐 Mathematical Background
+
+### Black-Scholes
+
+$$C = S_0 N(d_1) - K e^{-rT} N(d_2), \qquad P = K e^{-rT} N(-d_2) - S_0 N(-d_1)$$
+
+$$d_1 = \frac{\ln(S_0/K) + (r + \sigma^2/2)\,T}{\sigma\sqrt{T}}, \qquad d_2 = d_1 - \sigma\sqrt{T}$$
+
+Delta: $\Delta_{call} = N(d_1)$, $\Delta_{put} = N(d_1) - 1$.
+
+### Cox-Ross-Rubinstein
+
+At each step the asset goes up by $(1+U)$ or down by $(1+D)$, with risk-neutral probability:
+
+$$q = \frac{R - D}{U - D}$$
+
+Option values are computed backward through the tree:
+
+$$H(n, i) = \frac{q\,H(n+1, i+1) + (1-q)\,H(n+1, i)}{1 + R}$$
+
+For American options, at each node:
+
+$$H(n, i) = \max\big(\text{continuation value},\ \text{intrinsic value}\big)$$
+
+### Monte Carlo
+
+Under the risk-neutral measure the asset follows a geometric Brownian motion:
+
+$$S_{t_{k+1}} = S_{t_k} \exp\left(\left(r - \tfrac{\sigma^2}{2}\right)(t_{k+1} - t_k) + \sigma\sqrt{t_{k+1} - t_k}\,Z_k\right), \quad Z_k \sim \mathcal{N}(0,1)$$
+
+The price is the discounted mean of the payoffs, with a 95% confidence interval:
+
+$$\hat{P} \pm 1.96\,\frac{\hat{\sigma}}{\sqrt{n}}$$
+
+---
+
+## 📊 Results
+
+Parameters used in `main.cpp`: $S_0 = 95$, $K = 100$, $T = 0.5$, $r = 2\%$, $\sigma = 20\%$, $N = 150$ steps.
+
+| Option | Black-Scholes | CRR (N = 150) | Monte Carlo |
+|---|:---:|:---:|:---:|
+| European Call | … | … | … |
+| European Put | … | … | … |
+| Digital Call | … | … | … |
+| Digital Put | … | … | … |
+| Asian Call | — | — | … |
+| Asian Put | — | — | … |
+| American Call | — | … | — |
+| American Put | — | … | — |
+
+> 💡 *Fill in this table with the output of the program.*
+
+---
+
 ## 🛠️ Technologies & Concepts
 
 **Development Environment**
@@ -78,7 +329,8 @@ flowchart TD
 - Abstract Classes & Virtual Functions
 - Operator Overloading
 - Templates & STL
-
+- Singleton pattern
+- Exception handling
 
 **Financial Models**
 
@@ -86,20 +338,29 @@ flowchart TD
 - Cox-Ross-Rubinstein Binomial Model
 - Monte Carlo Simulation
 - Risk-Neutral Valuation
-- Random Number Generation
+- Random Number Generation (Mersenne Twister)
 
 ---
 
 ## 👥 Team Members
 
-| Name | Institution | Major |
-|---|---|---|
-| **Thibault Michel** | ESILV | Financial Engineering |
-| **Yanis Messas** | ESILV | Financial Engineering |
-| **Nassim Slaouti** | ESILV | Financial Engineering |
-| **Khelil Mehiri** | ESILV | Financial Engineering |
-| **Maël Tremblay** | ESILV | Financial Engineering |
+| Name | Institution | Major | Contribution |
+|---|---|---|---|
+| **Thibault Michel** | ESILV | Financial Engineering | … |
+| **Yanis Messas** | ESILV | Financial Engineering | … |
+| **Nassim Slaouti** | ESILV | Financial Engineering | … |
+| **Khelil Mehiri** | ESILV | Financial Engineering | … |
+| **Maël Tremblay** | ESILV | Financial Engineering | … |
 
+---
+
+## 📚 References
+
+- J. C. Hull, *Options, Futures, and Other Derivatives*, Pearson.
+- F. Black & M. Scholes (1973), *The Pricing of Options and Corporate Liabilities*, Journal of Political Economy.
+- J. C. Cox, S. A. Ross & M. Rubinstein (1979), *Option Pricing: A Simplified Approach*, Journal of Financial Economics.
+- M. Matsumoto & T. Nishimura (1998), *Mersenne Twister: A 623-dimensionally equidistributed uniform pseudo-random number generator*.
+- ESILV — *C++ for Finance* course materials.
 
 ---
 
