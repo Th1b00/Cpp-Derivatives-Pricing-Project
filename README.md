@@ -17,7 +17,7 @@
 
 ---
 
-## 📑 Table of Contents
+##  Table of Contents
 
 - [About the Project](#-about-the-project)
 - [Project Modules](#-project-modules)
@@ -33,7 +33,7 @@
 
 ---
 
-## 📖 About the Project
+##  About the Project
 
 This project is developed as part of the **C++ for Finance** course at **ESILV — École Supérieure d'Ingénieurs Léonard de Vinci**, during the fourth year of the Financial Engineering program.
 
@@ -43,7 +43,7 @@ The project covers analytical pricing, binomial tree methods, Monte Carlo simula
 
 ---
 
-## 🚀 Project Modules
+##  Project Modules
 
 The project is organized into four main parts:
 
@@ -78,7 +78,7 @@ flowchart TD
 
 ---
 
-## ⚙️ Getting Started
+##  Getting Started
 
 ### Prerequisites
 
@@ -127,7 +127,7 @@ The program opens a menu to run each test:
 
 ---
 
-## 🧩 Class Architecture
+##  Class Architecture
 
 ```mermaid
 classDiagram
@@ -197,7 +197,7 @@ classDiagram
 
 ---
 
-## 💻 Usage Example
+##  Usage Example
 
 ```cpp
 double S0 = 95., K = 100., T = 0.5, r = 0.02, sigma = 0.2;
@@ -228,7 +228,7 @@ std::cout << "American put = " << crrAm() << std::endl;
 
 ---
 
-## 📐 Mathematical Background
+##  Mathematical Background
 
 ### Black-Scholes
 
@@ -264,7 +264,7 @@ $$\hat{P} \pm 1.96\,\frac{\hat{\sigma}}{\sqrt{n}}$$
 
 ---
 
-## 📊 Results
+##  Results
 
 Parameters used in `main.cpp`: $S_0 = 95$, $K = 100$, $T = 0.5$, $r = 2\%$, $\sigma = 20\%$, $N = 150$ steps.
 
@@ -293,7 +293,7 @@ Parameters used in `main.cpp`: $S_0 = 95$, $K = 100$, $T = 0.5$, $r = 2\%$, $\si
 > Test 1 uses $U = e^{\sigma\sqrt{h}} - 1$, $D = e^{-\sigma\sqrt{h}} - 1$; Test 3 uses $U, D = e^{(r + \sigma^2/2)h \pm \sigma\sqrt{h}} - 1$, with $h = T/N$.
 ---
 
-## 🛠️ Technologies & Concepts
+##  Technologies & Concepts
 
 **Development Environment**
 
@@ -321,7 +321,7 @@ Parameters used in `main.cpp`: $S_0 = 95$, $K = 100$, $T = 0.5$, $r = 2\%$, $\si
 
 ---
 
-## 👥 Team Members
+##  Team Members
 
 | Name | Institution | Major |
 |---|---|---|
