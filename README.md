@@ -78,7 +78,7 @@ flowchart TD
 - Abstract Classes & Virtual Functions
 - Operator Overloading
 - Templates & STL
-- Random Number Generation
+
 
 **Financial Models**
 
